@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: report-service-config
+  namespace: spendwise
+data:
+  SERVICE_PORT: "8008"
+  DATABASE_PATH: "/data/report_service.db"
+  EXPENSE_SERVICE_URL: "http://expense-service.spendwise.svc.cluster.local:8002"
+  INCOME_SERVICE_URL: "http://income-service.spendwise.svc.cluster.local:8003"

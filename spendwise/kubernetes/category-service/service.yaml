@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: category-service
+  namespace: spendwise
+spec:
+  type: ClusterIP
+  selector:
+    app: category-service
+  ports:
+    - name: http
+      port: 8004
+      targetPort: 8004

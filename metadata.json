@@ -1,0 +1,6 @@
+{
+  "name": "SpendWise",
+  "description": "Personal Expense Tracker with 12 Microservices, Budget Alerts, Analytics, Reports, Savings Goals, Backups, and Health Monitoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

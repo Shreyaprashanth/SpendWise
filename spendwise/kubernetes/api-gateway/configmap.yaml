@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: spendwise
+data:
+  SERVICE_PORT: "8000"
+  USER_SERVICE_URL: "http://user-service.spendwise.svc.cluster.local:8001"
+  EXPENSE_SERVICE_URL: "http://expense-service.spendwise.svc.cluster.local:8002"
+  INCOME_SERVICE_URL: "http://income-service.spendwise.svc.cluster.local:8003"
+  CATEGORY_SERVICE_URL: "http://category-service.spendwise.svc.cluster.local:8004"
+  BUDGET_SERVICE_URL: "http://budget-service.spendwise.svc.cluster.local:8005"
+  ANALYTICS_SERVICE_URL: "http://analytics-service.spendwise.svc.cluster.local:8006"
+  NOTIFICATION_SERVICE_URL: "http://notification-service.spendwise.svc.cluster.local:8007"
+  REPORT_SERVICE_URL: "http://report-service.spendwise.svc.cluster.local:8008"
+  RECURRING_SERVICE_URL: "http://recurring-expense-service.spendwise.svc.cluster.local:8009"
+  SAVINGS_SERVICE_URL: "http://savings-service.spendwise.svc.cluster.local:8010"
+  BACKUP_SERVICE_URL: "http://backup-service.spendwise.svc.cluster.local:8011"
+  MONITORING_SERVICE_URL: "http://monitoring-service.spendwise.svc.cluster.local:8012"
+  CORS_ORIGINS: "http://frontend.spendwise.svc.cluster.local:3000,http://localhost:3000"

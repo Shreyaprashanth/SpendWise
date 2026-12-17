@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-service-config
+  namespace: spendwise
+data:
+  SERVICE_PORT: "8011"
+  DATABASE_PATH: "/data/backup_service.db"
+  BACKUP_SOURCE_DIR: "/shared-data"
+  BACKUP_TARGET_DIR: "/backups"
+  BACKUP_INTERVAL_MINUTES: "60"

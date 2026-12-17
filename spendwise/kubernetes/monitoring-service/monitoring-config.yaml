@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monitoring-alerts-config
+  namespace: spendwise
+data:
+  CPU_ALERT_THRESHOLD_PERCENT: "80"
+  MEMORY_ALERT_THRESHOLD_MB: "400"
+  HEALTH_POLL_INTERVAL_SECONDS: "30"
+  ALERT_RULES: |
+    - alert: SpendWiseServiceDown
+      condition: status == "unhealthy"
+      severity: critical
+    - alert: SpendWiseHighResourceUsage
+      condition: cpu_percent > 80 or memory_mb > 400
+      severity: warning

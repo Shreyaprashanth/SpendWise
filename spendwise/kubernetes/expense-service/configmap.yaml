@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: expense-service-config
+  namespace: spendwise
+data:
+  SERVICE_PORT: "8002"
+  DATABASE_PATH: "/data/expense_service.db"
+  BUDGET_SERVICE_URL: "http://budget-service.spendwise.svc.cluster.local:8005"

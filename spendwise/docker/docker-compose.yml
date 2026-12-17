@@ -1,0 +1,393 @@
+services:
+  user-service:
+    build:
+      context: ../services/user-service
+    image: shreyaprashanth/spendwise-user-service:1.0
+    container_name: spendwise-user-service
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_PATH: /data/user_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      CATEGORY_SERVICE_URL: http://category-service:8004
+    volumes:
+      - user_data:/data
+    depends_on:
+      category-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  expense-service:
+    build:
+      context: ../services/expense-service
+    image: shreyaprashanth/spendwise-expense-service:1.0
+    container_name: spendwise-expense-service
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_PATH: /data/expense_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      BUDGET_SERVICE_URL: http://budget-service:8005
+    volumes:
+      - expense_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  income-service:
+    build:
+      context: ../services/income-service
+    image: shreyaprashanth/spendwise-income-service:1.0
+    container_name: spendwise-income-service
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_PATH: /data/income_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+    volumes:
+      - income_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  category-service:
+    build:
+      context: ../services/category-service
+    image: shreyaprashanth/spendwise-category-service:1.0
+    container_name: spendwise-category-service
+    ports:
+      - "8004:8004"
+    environment:
+      DATABASE_PATH: /data/category_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+    volumes:
+      - category_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  budget-service:
+    build:
+      context: ../services/budget-service
+    image: shreyaprashanth/spendwise-budget-service:1.0
+    container_name: spendwise-budget-service
+    ports:
+      - "8005:8005"
+    environment:
+      DATABASE_PATH: /data/budget_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      EXPENSE_SERVICE_URL: http://expense-service:8002
+      NOTIFICATION_SERVICE_URL: http://notification-service:8007
+    volumes:
+      - budget_data:/data
+    depends_on:
+      expense-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8005/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  analytics-service:
+    build:
+      context: ../services/analytics-service
+    image: shreyaprashanth/spendwise-analytics-service:1.0
+    container_name: spendwise-analytics-service
+    ports:
+      - "8006:8006"
+    environment:
+      DATABASE_PATH: /data/analytics_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      EXPENSE_SERVICE_URL: http://expense-service:8002
+      INCOME_SERVICE_URL: http://income-service:8003
+      BUDGET_SERVICE_URL: http://budget-service:8005
+      SAVINGS_SERVICE_URL: http://savings-service:8010
+    volumes:
+      - analytics_data:/data
+    depends_on:
+      expense-service:
+        condition: service_healthy
+      income-service:
+        condition: service_healthy
+      budget-service:
+        condition: service_healthy
+      savings-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8006/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  notification-service:
+    build:
+      context: ../services/notification-service
+    image: shreyaprashanth/spendwise-notification-service:1.0
+    container_name: spendwise-notification-service
+    ports:
+      - "8007:8007"
+    environment:
+      DATABASE_PATH: /data/notification_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+    volumes:
+      - notification_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8007/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  report-service:
+    build:
+      context: ../services/report-service
+    image: shreyaprashanth/spendwise-report-service:1.0
+    container_name: spendwise-report-service
+    ports:
+      - "8008:8008"
+    environment:
+      DATABASE_PATH: /data/report_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      EXPENSE_SERVICE_URL: http://expense-service:8002
+      INCOME_SERVICE_URL: http://income-service:8003
+    volumes:
+      - report_data:/data
+    depends_on:
+      expense-service:
+        condition: service_healthy
+      income-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8008/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  recurring-expense-service:
+    build:
+      context: ../services/recurring-expense-service
+    image: shreyaprashanth/spendwise-recurring-expense-service:1.0
+    container_name: spendwise-recurring-expense-service
+    ports:
+      - "8009:8009"
+    environment:
+      DATABASE_PATH: /data/recurring_expense_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      EXPENSE_SERVICE_URL: http://expense-service:8002
+    volumes:
+      - recurring_data:/data
+    depends_on:
+      expense-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8009/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  savings-service:
+    build:
+      context: ../services/savings-service
+    image: shreyaprashanth/spendwise-savings-service:1.0
+    container_name: spendwise-savings-service
+    ports:
+      - "8010:8010"
+    environment:
+      DATABASE_PATH: /data/savings_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+    volumes:
+      - savings_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  backup-service:
+    build:
+      context: ../services/backup-service
+    image: shreyaprashanth/spendwise-backup-service:1.0
+    container_name: spendwise-backup-service
+    ports:
+      - "8011:8011"
+    environment:
+      DATABASE_PATH: /data/backup_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      BACKUP_SOURCE_DIR: /shared-data
+      BACKUP_TARGET_DIR: /backups
+      BACKUP_INTERVAL_MINUTES: ${BACKUP_INTERVAL_MINUTES:-60}
+    volumes:
+      - backup_data:/data
+      - backup_archives:/backups
+      - user_data:/shared-data/user:ro
+      - expense_data:/shared-data/expense:ro
+      - income_data:/shared-data/income:ro
+      - category_data:/shared-data/category:ro
+      - budget_data:/shared-data/budget:ro
+      - analytics_data:/shared-data/analytics:ro
+      - notification_data:/shared-data/notification:ro
+      - report_data:/shared-data/report:ro
+      - recurring_data:/shared-data/recurring:ro
+      - savings_data:/shared-data/savings:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8011/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  monitoring-service:
+    build:
+      context: ../services/monitoring-service
+    image: shreyaprashanth/spendwise-monitoring-service:1.0
+    container_name: spendwise-monitoring-service
+    ports:
+      - "8012:8012"
+    environment:
+      DATABASE_PATH: /data/monitoring_service.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in environment or .env file}
+      USER_SERVICE_URL: http://user-service:8001
+      EXPENSE_SERVICE_URL: http://expense-service:8002
+      INCOME_SERVICE_URL: http://income-service:8003
+      CATEGORY_SERVICE_URL: http://category-service:8004
+      BUDGET_SERVICE_URL: http://budget-service:8005
+      ANALYTICS_SERVICE_URL: http://analytics-service:8006
+      NOTIFICATION_SERVICE_URL: http://notification-service:8007
+      REPORT_SERVICE_URL: http://report-service:8008
+      RECURRING_SERVICE_URL: http://recurring-expense-service:8009
+      SAVINGS_SERVICE_URL: http://savings-service:8010
+      BACKUP_SERVICE_URL: http://backup-service:8011
+      MONITORING_SERVICE_URL: http://monitoring-service:8012
+    volumes:
+      - monitoring_data:/data
+    depends_on:
+      user-service:
+        condition: service_healthy
+      expense-service:
+        condition: service_healthy
+      income-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8012/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  api-gateway:
+    build:
+      context: ../api-gateway
+    image: shreyaprashanth/spendwise-api-gateway:1.0
+    container_name: spendwise-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      USER_SERVICE_URL: http://user-service:8001
+      EXPENSE_SERVICE_URL: http://expense-service:8002
+      INCOME_SERVICE_URL: http://income-service:8003
+      CATEGORY_SERVICE_URL: http://category-service:8004
+      BUDGET_SERVICE_URL: http://budget-service:8005
+      ANALYTICS_SERVICE_URL: http://analytics-service:8006
+      NOTIFICATION_SERVICE_URL: http://notification-service:8007
+      REPORT_SERVICE_URL: http://report-service:8008
+      RECURRING_SERVICE_URL: http://recurring-expense-service:8009
+      SAVINGS_SERVICE_URL: http://savings-service:8010
+      BACKUP_SERVICE_URL: http://backup-service:8011
+      MONITORING_SERVICE_URL: http://monitoring-service:8012
+      CORS_ORIGINS: http://localhost:3000,http://frontend:3000
+    depends_on:
+      user-service:
+        condition: service_healthy
+      expense-service:
+        condition: service_healthy
+      analytics-service:
+        condition: service_healthy
+      monitoring-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - spendwise-net
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: spendwise/frontend/Dockerfile
+    image: shreyaprashanth/spendwise-frontend:1.0
+    container_name: spendwise-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - spendwise-net
+
+volumes:
+  user_data:
+  expense_data:
+  income_data:
+  category_data:
+  budget_data:
+  analytics_data:
+  notification_data:
+  report_data:
+  recurring_data:
+  savings_data:
+  backup_data:
+  backup_archives:
+  monitoring_data:
+
+networks:
+  spendwise-net:
+    driver: bridge

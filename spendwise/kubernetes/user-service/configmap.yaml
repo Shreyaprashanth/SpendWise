@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-service-config
+  namespace: spendwise
+data:
+  SERVICE_PORT: "8001"
+  DATABASE_PATH: "/data/user_service.db"
+  CATEGORY_SERVICE_URL: "http://category-service.spendwise.svc.cluster.local:8004"
